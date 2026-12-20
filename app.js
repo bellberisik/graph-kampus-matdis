@@ -11,7 +11,7 @@ window.addEventListener('online', updateNet);
 window.addEventListener('offline', updateNet);
 updateNet();
 
-// Data 19 titik (18 titik KML + 1 simpul persimpangan 'simpang lia')
+// Data 20 titik (18 KML + 'simpang lia' + 'simpang gateball' untuk membedakan sisi luar/dalam gerbang)
 const nodes = [
   { id: 'kos elvan', lat: -6.9363974, lon: 107.7267519, type: 'kos' },
   { id: 'kos lia sari', lat: -6.9385862, lon: 107.7259157, type: 'kos' },
@@ -19,7 +19,8 @@ const nodes = [
   { id: 'kost mulya', lat: -6.9397371, lon: 107.7270286, type: 'kos' },
   { id: 'pondok gusgas', lat: -6.9400106, lon: 107.7235659, type: 'kos' },
   { id: 'gusgas', lat: -6.9399871, lon: 107.7239173, type: 'kampus' },
-  { id: 'gateball', lat: -6.9393774, lon: 107.7259954, type: 'kampus' },
+  { id: 'simpang gateball', lat: -6.93937, lon: 107.72612, type: 'simpul' },
+  { id: 'gateball', lat: -6.9393774, lon: 107.72593, type: 'kampus' },
   { id: 'tiga', lat: -6.9393887, lon: 107.7254492, type: 'simpul' },
   { id: 'gedung abu', lat: -6.9394212, lon: 107.7248251, type: 'kampus' },
   { id: 'gedung ukm', lat: -6.9395283, lon: 107.7250551, type: 'kampus' },
@@ -42,7 +43,8 @@ const labelOffset = {
   'kost mulya': [-9, 4, 'right'],
   'pondok gusgas': [0, -10, 'left'],
   'gusgas': [0, 14, 'center'],
-  'gateball': [9, 4, 'left'],
+  'simpang gateball': [9, -8, 'left'],
+  'gateball': [0, 15, 'center'],
   'tiga': [0, -10, 'center'],
   'gedung abu': [0, -10, 'center'],
   'gedung ukm': [9, -2, 'left'],
@@ -57,7 +59,7 @@ const labelOffset = {
   'gerbang depan mesjid': [0, 15, 'center']
 };
 
-// Koordinat belokan jalan asli (polyline) yang sudah dipecah di 'simpang lia'
+// Koordinat belokan jalan asli (polyline)
 const routePaths = {
   'kos elvan|simpang lia': [
     [-6.9364, 107.72675], [-6.9364, 107.72672], [-6.93669, 107.7268], [-6.93706, 107.72688],
@@ -71,18 +73,17 @@ const routePaths = {
   'kos lia sari|simpang lia': [
     [-6.93858, 107.72592], [-6.93858, 107.72612]
   ],
-  'simpang lia|gateball': [
+  'simpang lia|simpang gateball': [
     [-6.93858, 107.72612], [-6.93874, 107.72612], [-6.93892, 107.72613], [-6.93911, 107.72614],
     [-6.93921, 107.72614], [-6.93924, 107.72613], [-6.93927, 107.72611], [-6.93928, 107.7261],
-    [-6.93932, 107.72608], [-6.93935, 107.72606], [-6.93937, 107.72605], [-6.93937, 107.726]
+    [-6.93932, 107.72608], [-6.93935, 107.72606], [-6.93937, 107.72612]
   ],
-  'kost mulya|gateball': [
+  'kost mulya|simpang gateball': [
     [-6.93974, 107.72703], [-6.93983, 107.72694], [-6.93991, 107.72687], [-6.93999, 107.72678],
     [-6.93991, 107.72679], [-6.93979, 107.72681], [-6.93959, 107.72682], [-6.93955, 107.72682],
     [-6.93954, 107.72682], [-6.93953, 107.72682], [-6.93949, 107.72681], [-6.93948, 107.72681],
     [-6.93947, 107.7268], [-6.93946, 107.72679], [-6.93945, 107.72678], [-6.93944, 107.72676],
-    [-6.93943, 107.72675], [-6.93943, 107.72674], [-6.93943, 107.72671], [-6.93937, 107.72605],
-    [-6.93937, 107.726]
+    [-6.93943, 107.72675], [-6.93943, 107.72674], [-6.93943, 107.72671], [-6.93937, 107.72612]
   ],
   'pondok gusgas|gerbang depan mesjid': [
     [-6.94001, 107.72356], [-6.94038, 107.7236], [-6.94036, 107.72388], [-6.94035, 107.72409],
@@ -94,21 +95,22 @@ const routePaths = {
   ]
 };
 
-// Pemetaan parkiran & akses sesuai kondisi lapangan
+// Parkiran motor tersedia di: depan gateball (sisi dalam), pintu pinggir (depan kantin), & gerbang depan mesjid
 const motorParkingNodes = [
-  'gateball',             // Jalur depan gerbang gateball
-  'pintu pinggir',        // Depan kantin (pintu pinggir)
-  'gerbang depan mesjid'  // Depan masjid
+  'gateball',
+  'pintu pinggir',
+  'gerbang depan mesjid'
 ];
 
+// Parkiran mobil hanya di depan gedung biru
 const carParkingNodes = [
-  'depan gedung biru'     // Khusus parkiran mobil (satu-satunya)
+  'depan gedung biru'
 ];
 
-// Gerbang gateball hanya untuk pejalan kaki (motor & mobil diblokir)
+// Gerbang gateball (simpang gateball <-> gateball) HANYA untuk pejalan kaki (motor & mobil diblokir)
 const blockedForVehicles = [
-  'gateball|tiga',
-  'tiga|gateball'
+  'simpang gateball|gateball',
+  'gateball|simpang gateball'
 ];
 
 function isEdgeBlocked(u, v, mode) {
@@ -161,12 +163,13 @@ const rawEdges = [
   ['depan gedung biru', 'tiga'],
   ['gedung ukm', 'tiga'],
   ['tiga', 'gateball'],
-  ['gateball', 'biru gerbang'],
+  ['gateball', 'simpang gateball'],        // Gerbang gateball (ditutup untuk motor & mobil)
+  ['simpang gateball', 'biru gerbang'],    // Jalur luar untuk motor/mobil memutar ke biru gerbang
   ['gusgas', 'pondok gusgas'],
   ['kos elvan', 'simpang lia'],
   ['kos lia sari', 'simpang lia'],
-  ['simpang lia', 'gateball'],
-  ['kost mulya', 'gateball'],
+  ['simpang lia', 'simpang gateball'],
+  ['kost mulya', 'simpang gateball'],
   ['pondok gusgas', 'gerbang depan mesjid'],
   ['biru gerbang', 'gerbang depan mesjid']
 ];
@@ -201,7 +204,7 @@ nodes.forEach((n) => {
   endSelect.add(new Option(n.id, n.id));
 });
 startSelect.value = 'kos elvan';
-endSelect.value = 'gedung biru';
+endSelect.value = 'gedung abu';
 
 let activeEdges = [];
 let activeNodes = [];
@@ -429,8 +432,8 @@ function runDijkstra() {
   draw();
 
   const infoParkir = mode === 'motor'
-    ? 'Info: Gerbang gateball hanya untuk pejalan kaki. Parkiran motor tersedia di gateball, pintu pinggir (depan kantin), & gerbang depan mesjid.\n\n'
-    : 'Info: Gerbang gateball hanya untuk pejalan kaki. Parkiran mobil hanya di depan gedung biru.\n\n';
+    ? 'Info: Gerbang gateball (simpang gateball <-> gateball) ditutup untuk motor & mobil. Untuk parkir motor di dalam gateball, motor wajib memutar lewat biru gerbang.\n\n'
+    : 'Info: Gerbang gateball ditutup untuk mobil. Parkiran mobil hanya di depan gedung biru.\n\n';
 
   setResult(
     `[DIJKSTRA - NAIK ${labelKendaraan.toUpperCase()}]\n` +
