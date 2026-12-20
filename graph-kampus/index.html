@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#111827" />
+  <title>Peta Graph Kos & Kampus — Matdis</title>
+  <link rel="manifest" href="manifest.json" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div>
+      <h1>Graph Kos ke Kampus</h1>
+      <p class="subtitle">Tugas Matematika Diskrit · 18 Titik, 22 Jalur</p>
+    </div>
+    <span class="status" id="netStatus">Offline siap</span>
+  </header>
+
+  <main class="layout">
+    <section class="panel map-panel">
+      <div class="panel-head">
+        <span>Skema Graph (Klik titik untuk memilih)</span>
+        <button class="btn-link" onclick="resetView()">Reset sorotan</button>
+      </div>
+      <canvas id="canvas"></canvas>
+      <div class="legend">
+        <span><i class="dot start"></i> Asal</span>
+        <span><i class="dot end"></i> Tujuan</span>
+        <span><i class="dot kos"></i> Kos</span>
+        <span><i class="dot node"></i> Kampus/Simpul</span>
+      </div>
+    </section>
+
+    <aside class="panel control-panel">
+      <div class="field-group">
+        <label for="startSelect">Titik Asal</label>
+        <select id="startSelect"></select>
+      </div>
+      <div class="field-group">
+        <label for="endSelect">Titik Tujuan</label>
+        <select id="endSelect"></select>
+      </div>
+
+      <div class="actions">
+        <button class="btn-primary" onclick="runDijkstra()">Cari Rute Terpendek (Dijkstra)</button>
+        <div class="btn-grid">
+          <button onclick="runMST()">MST (Kruskal)</button>
+          <button onclick="runBFS()">BFS</button>
+          <button onclick="runDFS()">DFS</button>
+          <button onclick="checkEuler()">Derajat & Euler</button>
+        </div>
+        <button onclick="showMatrix()">Lihat Matriks Ketetanggaan</button>
+      </div>
+
+      <div class="result-box" id="result">
+        Klik langsung dua titik pada skema atau pilih lewat dropdown di atas untuk menjalankan perhitungan.
+      </div>
+    </aside>
+  </main>
+
+  <script src="app.js"></script>
+</body>
+</html>
