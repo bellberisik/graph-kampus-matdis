@@ -2,7 +2,7 @@ if ('serviceWorker' in navigator) {
   navigator.serviceWorker.register('./sw.js').catch(() => {});
 }
 
-// Indikator online/offline
+// Indikator status online/offline
 const netStatus = document.getElementById('netStatus');
 function updateNet() {
   netStatus.textContent = navigator.onLine ? 'Online · Offline siap' : 'Mode Offline';
@@ -11,7 +11,7 @@ window.addEventListener('online', updateNet);
 window.addEventListener('offline', updateNet);
 updateNet();
 
-// Data titik dari file KML "graf kos ke gedung"
+// Data 18 titik dari file KML "graf kos ke gedung"
 const nodes = [
   { id: 'kos elvan', lat: -6.9363974, lon: 107.7267519, type: 'kos' },
   { id: 'kos lia sari', lat: -6.9385862, lon: 107.7259157, type: 'kos' },
@@ -33,6 +33,31 @@ const nodes = [
   { id: 'gerbang depan mesjid', lat: -6.9403187, lon: 107.724357, type: 'gerbang' }
 ];
 
+// Pengaturan geser posisi label [dx, dy, align] agar tidak bertumpuk
+const labelOffset = {
+  'kos elvan': [9, 4, 'left'],
+  'kos lia sari': [9, 4, 'left'],
+  'kost mulya': [-9, 4, 'right'],
+  'pondok gusgas': [0, -10, 'left'],
+  'gusgas': [0, 14, 'center'],
+  'gateball': [9, 4, 'left'],
+  'tiga': [0, -10, 'center'],
+  'gedung abu': [0, -10, 'center'],
+  'gedung ukm': [9, -2, 'left'],
+  'ukm': [-9, 4, 'right'],
+  'gerbang pinggir': [9, 12, 'left'],
+  'tengah': [-9, -4, 'right'],
+  'gedung baru': [0, 15, 'center'],
+  'simpul': [-4, 15, 'right'],
+  'gedung biru': [0, -10, 'center'],
+  'depan gedung biru': [9, 4, 'left'],
+  'biru gerbang': [9, 4, 'left'],
+  'gerbang depan mesjid': [0, 15, 'center']
+};
+
+// Format: [titikA, titikB, jarakOpsionalMeter]
+// Jalur dalam kampus dihitung otomatis dengan Haversine,
+// sedangkan rute kos memakai panjang polyline belokan jalan dari KML.
 const rawEdges = [
   ['gerbang depan mesjid', 'tengah'],
   ['tengah', 'ukm'],
@@ -51,11 +76,11 @@ const rawEdges = [
   ['gedung ukm', 'tiga'],
   ['tiga', 'gateball'],
   ['gusgas', 'pondok gusgas'],
-  ['kos elvan', 'gateball'],
-  ['kos lia sari', 'gateball'],
-  ['kost mulya', 'gateball'],
-  ['pondok gusgas', 'gerbang depan mesjid'],
-  ['biru gerbang', 'gerbang depan mesjid']
+  ['kos elvan', 'gateball', 452],
+  ['kos lia sari', 'gateball', 118],
+  ['kost mulya', 'gateball', 185],
+  ['pondok gusgas', 'gerbang depan mesjid', 129],
+  ['biru gerbang', 'gerbang depan mesjid', 131]
 ];
 
 function haversine(a, b) {
@@ -70,7 +95,11 @@ function haversine(a, b) {
 }
 
 const byId = Object.fromEntries(nodes.map((n) => [n.id, n]));
-const edges = rawEdges.map(([u, v]) => ({ u, v, w: haversine(byId[u], byId[v]) }));
+const edges = rawEdges.map(([u, v, manualDist]) => ({
+  u,
+  v,
+  w: manualDist !== undefined ? manualDist : haversine(byId[u], byId[v])
+}));
 
 const adj = {};
 nodes.forEach((n) => (adj[n.id] = []));
@@ -114,16 +143,21 @@ function draw() {
   const lons = nodes.map((n) => n.lon);
   const minLat = Math.min(...lats), maxLat = Math.max(...lats);
   const minLon = Math.min(...lons), maxLon = Math.max(...lons);
-  const pad = 44;
+
+  // Ruang tepi lebih lega agar tidak ada teks terpotong
+  const padLeft = 42;
+  const padRight = 56;
+  const padTop = 36;
+  const padBottom = 42;
 
   nodes.forEach((n) => {
     screenPos[n.id] = {
-      x: pad + ((n.lon - minLon) / (maxLon - minLon)) * (w - pad * 2),
-      y: h - pad - ((n.lat - minLat) / (maxLat - minLat)) * (h - pad * 2)
+      x: padLeft + ((n.lon - minLon) / (maxLon - minLon)) * (w - padLeft - padRight),
+      y: h - padBottom - ((n.lat - minLat) / (maxLat - minLat)) * (h - padTop - padBottom)
     };
   });
 
-  // Garis (edges)
+  // Garis (edges) & angka bobot
   edges.forEach(({ u, v, w: dist }) => {
     const highlighted = activeEdges.some(
       (e) => (e[0] === u && e[1] === v) || (e[0] === v && e[1] === u)
@@ -135,14 +169,22 @@ function draw() {
     ctx.lineWidth = highlighted ? 3 : 1.25;
     ctx.stroke();
 
-    const mx = (screenPos[u].x + screenPos[v].x) / 2;
-    const my = (screenPos[u].y + screenPos[v].y) / 2;
-    ctx.font = '10px ui-monospace, monospace';
-    ctx.fillStyle = highlighted ? '#9a3412' : '#737373';
-    ctx.fillText(Math.round(dist) + 'm', mx + 3, my - 3);
+    // Tampilkan angka jarak hanya jika tidak terlalu pendek, atau sedang disorot
+    const pxLen = Math.hypot(
+      screenPos[u].x - screenPos[v].x,
+      screenPos[u].y - screenPos[v].y
+    );
+    if (pxLen >= 34 || highlighted) {
+      const mx = (screenPos[u].x + screenPos[v].x) / 2;
+      const my = (screenPos[u].y + screenPos[v].y) / 2;
+      ctx.font = highlighted ? '600 10px ui-monospace, monospace' : '9.5px ui-monospace, monospace';
+      ctx.textAlign = 'center';
+      ctx.fillStyle = highlighted ? '#9a3412' : '#737373';
+      ctx.fillText(Math.round(dist) + 'm', mx, my - 4);
+    }
   });
 
-  // Titik (nodes)
+  // Titik (nodes) & label anti-tumpuk
   nodes.forEach((n) => {
     const { x, y } = screenPos[n.id];
     const isStart = n.id === startSelect.value;
@@ -165,9 +207,11 @@ function draw() {
     ctx.lineWidth = 1.25;
     ctx.stroke();
 
+    const [dx, dy, align] = labelOffset[n.id] || [8, 4, 'left'];
     ctx.font = isStart || isEnd ? '600 11px sans-serif' : '10.5px sans-serif';
+    ctx.textAlign = align;
     ctx.fillStyle = '#171717';
-    ctx.fillText(n.id, x + 8, y + 3.5);
+    ctx.fillText(n.id, x + dx, y + dy);
   });
 }
 
