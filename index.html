@@ -3,67 +3,64 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Graf Kos ke Kampus — Matematika Diskrit</title>
+  <title>Graph Kos ke Kampus</title>
   <meta name="theme-color" content="#f5f5f2" />
   <link rel="manifest" href="manifest.json" />
   <link rel="stylesheet" href="style.css" />
 </head>
 <body>
-  <header class="app-header">
+  <header>
     <div>
-      <h1>Graf Rute Kos ke Gedung Kampus</h1>
-      <p class="subtitle">Implementasi Matematika Diskrit · 18 Titik · Polylines KML</p>
+      <h1>Graph Kos ke Kampus</h1>
+      <p>Tugas Matematika Diskrit · 18 Titik, 23 Jalur</p>
     </div>
-    <span id="netStatus" class="status-badge">Memeriksa...</span>
+    <div id="netStatus">Online · Offline siap</div>
   </header>
 
-  <main class="layout">
-    <aside class="panel control-panel">
-      <div class="field-group">
-        <label for="startSelect">Titik Asal</label>
-        <select id="startSelect"></select>
-      </div>
-
-      <div class="field-group">
-        <label for="endSelect">Titik Tujuan</label>
-        <select id="endSelect"></select>
-      </div>
-
-      <div class="field-group">
-        <label for="modeSelect">Mode Perjalanan</label>
-        <select id="modeSelect">
-          <option value="jalan">Jalan Kaki (Semua Jalur)</option>
-          <option value="motor">Naik Motor (Via Parkiran Motor)</option>
-          <option value="mobil">Naik Mobil (Via Parkiran Mobil)</option>
-        </select>
-      </div>
-
-      <div class="button-group">
-        <button type="button" class="btn-primary" onclick="runDijkstra()">Cari Rute (Dijkstra)</button>
-        <button type="button" onclick="runMST()">MST (Kruskal)</button>
-        <button type="button" onclick="runBFS()">Penelusuran BFS</button>
-        <button type="button" onclick="runDFS()">Penelusuran DFS</button>
-        <button type="button" onclick="checkEuler()">Cek Derajat &amp; Euler</button>
-        <button type="button" onclick="showMatrix()">Matriks Ketetanggaan</button>
-        <button type="button" class="btn-secondary" onclick="resetView()">Reset Sorotan</button>
-      </div>
-
-      <div class="legend">
-        <span><i class="dot start"></i> Asal</span>
-        <span><i class="dot end"></i> Tujuan</span>
-        <span><i class="dot kos"></i> Kos</span>
-        <span><i class="dot campus"></i> Kampus / Simpul</span>
-      </div>
-
-      <div id="result" class="result-box">Pilih titik asal, tujuan, dan mode perjalanan, lalu klik tombol algoritma.</div>
-    </aside>
-
+  <main>
     <section class="panel map-panel">
-      <div class="canvas-hint">Klik titik di peta untuk memilih Asal &amp; Tujuan secara cepat.</div>
+      <div class="panel-head">
+        <span>Skema Graph (Klik titik untuk memilih)</span>
+        <button type="button" class="link-btn" onclick="resetView()">Reset sorotan</button>
+      </div>
       <div class="canvas-wrap">
         <canvas id="canvas"></canvas>
       </div>
+      <div class="legend">
+        <span><i class="dot start"></i>Asal</span>
+        <span><i class="dot end"></i>Tujuan</span>
+        <span><i class="dot kos"></i>Kos</span>
+        <span><i class="dot campus"></i>Kampus/Simpul</span>
+      </div>
     </section>
+
+    <aside class="panel control-panel">
+      <label for="startSelect">TITIK ASAL</label>
+      <select id="startSelect"></select>
+
+      <label for="endSelect">TITIK TUJUAN</label>
+      <select id="endSelect"></select>
+
+      <label for="modeSelect">MODE PERJALANAN</label>
+      <select id="modeSelect">
+        <option value="jalan">Jalan Kaki (Semua Jalur)</option>
+        <option value="motor">Naik Motor (Via Parkiran Motor)</option>
+        <option value="mobil">Naik Mobil (Via Parkiran Mobil)</option>
+      </select>
+
+      <button type="button" class="primary" onclick="runDijkstra()">Cari Rute Terpendek (Dijkstra)</button>
+
+      <div class="btn-grid">
+        <button type="button" onclick="runMST()">MST (Kruskal)</button>
+        <button type="button" onclick="runBFS()">BFS</button>
+        <button type="button" onclick="runDFS()">DFS</button>
+        <button type="button" onclick="checkEuler()">Derajat &amp; Euler</button>
+      </div>
+
+      <button type="button" class="full-btn" onclick="showMatrix()">Lihat Matriks Ketetanggaan</button>
+
+      <pre id="result">Klik langsung dua titik pada skema atau pilih lewat dropdown di atas untuk menjalankan perhitungan.</pre>
+    </aside>
   </main>
 
   <script src="app.js"></script>
