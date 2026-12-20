@@ -2,8 +2,29 @@
   "name": "Graph Kos ke Gedung",
   "short_name": "Graph Kampus",
   "start_url": "./index.html",
+  "scope": "./",
   "display": "standalone",
   "background_color": "#f5f5f4",
   "theme_color": "#171717",
-  "description": "Aplikasi Graph Matematika Diskrit offline untuk rute kos ke gedung."
+  "description": "Aplikasi Graph Matematika Diskrit offline untuk rute kos ke gedung.",
+  "icons": [
+    {
+      "src": "./icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
 }
