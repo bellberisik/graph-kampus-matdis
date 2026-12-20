@@ -1,4 +1,4 @@
-const CACHE_NAME = 'graph-kampus-v4';
+const CACHE_NAME = 'graph-kampus-v6';
 const ASSETS = [
   './',
   './index.html',
