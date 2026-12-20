@@ -3,38 +3,36 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Graph Kos ke Kampus</title>
-  <meta name="theme-color" content="#f5f5f2" />
-  <link rel="manifest" href="manifest.json" />
-  <link rel="stylesheet" href="style.css" />
+  <title>Graph Kampus — Tugas Matematika Diskrit</title>
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="stylesheet" href="./style.css" />
+  <meta name="theme-color" content="#171717" />
 </head>
 <body>
   <header>
     <div>
-      <h1>Graph Kos ke Kampus</h1>
-      <p>Tugas Matematika Diskrit · 18 Titik, 23 Jalur</p>
+      <h1>Graph Kos ke Gedung</h1>
+      <p>Tugas Matematika Diskrit · 20 Titik, 25 Jalur</p>
     </div>
-    <div id="netStatus">Online · Offline siap</div>
+    <span id="netStatus" class="status">Online · Offline siap</span>
   </header>
 
   <main>
-    <section class="panel map-panel">
-      <div class="panel-head">
-        <span>Skema Graph (Klik titik untuk memilih)</span>
+    <section class="card map-card">
+      <div class="card-head">
+        <h2>Skema Graph (Klik titik untuk memilih)</h2>
         <button type="button" class="link-btn" onclick="resetView()">Reset sorotan</button>
       </div>
-      <div class="canvas-wrap">
-        <canvas id="canvas"></canvas>
-      </div>
+      <canvas id="canvas"></canvas>
       <div class="legend">
-        <span><i class="dot start"></i>Asal</span>
-        <span><i class="dot end"></i>Tujuan</span>
-        <span><i class="dot kos"></i>Kos</span>
-        <span><i class="dot campus"></i>Kampus/Simpul</span>
+        <span><i class="dot start"></i> Asal</span>
+        <span><i class="dot end"></i> Tujuan</span>
+        <span><i class="dot kos"></i> Kos</span>
+        <span><i class="dot kampus"></i> Kampus/Simpul</span>
       </div>
     </section>
 
-    <aside class="panel control-panel">
+    <aside class="card control-card">
       <label for="startSelect">TITIK ASAL</label>
       <select id="startSelect"></select>
 
@@ -44,7 +42,7 @@
       <label for="modeSelect">MODE PERJALANAN</label>
       <select id="modeSelect">
         <option value="jalan">Jalan Kaki (Semua Jalur)</option>
-        <option value="motor">Naik Motor (Via Parkiran Motor)</option>
+        <option value="motor" selected>Naik Motor (Via Parkiran Motor)</option>
         <option value="mobil">Naik Mobil (Via Parkiran Mobil)</option>
       </select>
 
@@ -54,15 +52,15 @@
         <button type="button" onclick="runMST()">MST (Kruskal)</button>
         <button type="button" onclick="runBFS()">BFS</button>
         <button type="button" onclick="runDFS()">DFS</button>
-        <button type="button" onclick="checkEuler()">Derajat &amp; Euler</button>
+        <button type="button" onclick="checkEuler()">Derajat & Euler</button>
       </div>
 
-      <button type="button" class="full-btn" onclick="showMatrix()">Lihat Matriks Ketetanggaan</button>
+      <button type="button" class="full" onclick="showMatrix()">Lihat Matriks Ketetanggaan</button>
 
-      <pre id="result">Klik langsung dua titik pada skema atau pilih lewat dropdown di atas untuk menjalankan perhitungan.</pre>
+      <pre id="result" class="result-box">Pilih titik asal, tujuan, dan mode perjalanan lalu klik "Cari Rute Terpendek (Dijkstra)".</pre>
     </aside>
   </main>
 
-  <script src="app.js"></script>
+  <script src="./app.js"></script>
 </body>
 </html>
