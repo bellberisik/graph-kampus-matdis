@@ -93,6 +93,29 @@ const routePaths = {
   ]
 };
 
+// Pemetaan parkiran & akses sesuai kondisi lapangan
+const motorParkingNodes = [
+  'gerbang depan mesjid', // Parkiran depan masjid
+  'gerbang pinggir'       // Parkiran depan kantin (dekat gerbang)
+];
+
+const carParkingNodes = [
+  'depan gedung biru'     // Parkiran khusus mobil (depan gedung biru)
+];
+
+// Jalur yang ditutup untuk motor (gerbang gateball ke dalam kampus)
+const blockedForMotor = [
+  'gateball|tiga',
+  'tiga|gateball'
+];
+
+function isEdgeBlocked(u, v, mode) {
+  if (mode === 'motor') {
+    return blockedForMotor.includes(`${u}|${v}`);
+  }
+  return false;
+}
+
 function haversine(a, b) {
   const R = 6371000;
   const rad = (deg) => (deg * Math.PI) / 180;
@@ -136,6 +159,7 @@ const rawEdges = [
   ['depan gedung biru', 'tiga'],
   ['gedung ukm', 'tiga'],
   ['tiga', 'gateball'],
+  ['gateball', 'biru gerbang'], // Jalur luar agar motor bisa memutar saat gateball tutup
   ['gusgas', 'pondok gusgas'],
   ['kos elvan', 'gateball'],
   ['kos lia sari', 'gateball'],
@@ -164,6 +188,7 @@ edges.forEach(({ u, v, w }) => {
 
 const startSelect = document.getElementById('startSelect');
 const endSelect = document.getElementById('endSelect');
+const modeSelect = document.getElementById('modeSelect');
 const resultBox = document.getElementById('result');
 const canvas = document.getElementById('canvas');
 const ctx = canvas.getContext('2d');
@@ -322,9 +347,8 @@ function setResult(html) {
   resultBox.innerHTML = html;
 }
 
-function runDijkstra() {
-  const start = startSelect.value;
-  const end = endSelect.value;
+// Dijkstra dengan filter mode kendaraan
+function dijkstraPair(start, end, mode = 'jalan') {
   const dist = {};
   const prev = {};
   const unvisited = new Set(nodes.map((n) => n.id));
@@ -337,6 +361,7 @@ function runDijkstra() {
     unvisited.delete(u);
 
     for (const { to, w } of adj[u]) {
+      if (isEdgeBlocked(u, to, mode)) continue;
       if (dist[u] + w < dist[to]) {
         dist[to] = dist[u] + w;
         prev[to] = u;
@@ -344,18 +369,72 @@ function runDijkstra() {
     }
   }
 
-  if (dist[end] === Infinity) {
-    return setResult('Tidak ditemukan jalur antara kedua titik.');
-  }
+  if (dist[end] === Infinity) return null;
 
   const path = [];
   for (let cur = end; cur; cur = prev[cur]) path.unshift(cur);
-  activeNodes = path;
-  activeEdges = path.slice(0, -1).map((n, i) => [n, path[i + 1]]);
+  return { path, dist: dist[end] };
+}
+
+function runDijkstra() {
+  const start = startSelect.value;
+  const end = endSelect.value;
+  const mode = modeSelect ? modeSelect.value : 'jalan';
+
+  // 1. Mode Jalan Kaki: bebas lewat semua jalur termasuk gateball
+  if (mode === 'jalan') {
+    const res = dijkstraPair(start, end, 'jalan');
+    if (!res) return setResult('Tidak ditemukan jalur antara kedua titik.');
+
+    activeNodes = res.path;
+    activeEdges = res.path.slice(0, -1).map((n, i) => [n, res.path[i + 1]]);
+    draw();
+
+    return setResult(
+      `[DIJKSTRA - JALAN KAKI]\n${res.path.join(' -> ')}\n\n` +
+      `Total jarak : ${res.dist.toFixed(1)} meter\n` +
+      `Jumlah edge : ${res.path.length - 1}`
+    );
+  }
+
+  // 2. Mode Motor atau Mobil: wajib ke parkiran sesuai kendaraan dulu, lalu jalan kaki
+  const parkList = mode === 'motor' ? motorParkingNodes : carParkingNodes;
+  const labelKendaraan = mode === 'motor' ? 'Motor' : 'Mobil';
+  let best = null;
+
+  for (const park of parkList) {
+    const leg1 = dijkstraPair(start, park, mode);   // Berkendara ke parkiran
+    const leg2 = dijkstraPair(park, end, 'jalan');  // Jalan kaki ke tujuan
+
+    if (leg1 && leg2) {
+      const totalDist = leg1.dist + leg2.dist;
+      if (!best || totalDist < best.totalDist) {
+        best = { park, leg1, leg2, totalDist };
+      }
+    }
+  }
+
+  if (!best) {
+    return setResult(
+      `[DIJKSTRA - ${labelKendaraan.toUpperCase()}]\n` +
+      `Tidak ditemukan rute yang bisa dilewati ${labelKendaraan.toLowerCase()} menuju parkiran.\n` +
+      (mode === 'motor' ? `(Catatan: Gerbang gateball ditutup untuk motor)` : '')
+    );
+  }
+
+  const fullPath = [...best.leg1.path, ...best.leg2.path.slice(1)];
+  activeNodes = fullPath;
+  activeEdges = fullPath.slice(0, -1).map((n, i) => [n, fullPath[i + 1]]);
   draw();
 
   setResult(
-    `[DIJKSTRA]\n${path.join(' -> ')}\n\nTotal jarak : ${dist[end].toFixed(1)} meter\nJumlah edge : ${path.length - 1}`
+    `[DIJKSTRA - NAIK ${labelKendaraan.toUpperCase()}]\n` +
+    `Parkiran dipilih : ${best.park}\n` +
+    (mode === 'motor' ? `Info: Gerbang gateball ditutup & depan gedung biru khusus mobil.\n\n` : '\n') +
+    `1. ${labelKendaraan} (Asal -> Parkiran):\n${best.leg1.path.join(' -> ')} (${best.leg1.dist.toFixed(1)} m)\n\n` +
+    `2. Jalan kaki (Parkiran -> Tujuan):\n${best.leg2.path.join(' -> ')} (${best.leg2.dist.toFixed(1)} m)\n\n` +
+    `Total jarak : ${best.totalDist.toFixed(1)} meter\n` +
+    `Jumlah edge : ${fullPath.length - 1}`
   );
 }
 
@@ -468,5 +547,6 @@ function showMatrix() {
 
 startSelect.addEventListener('change', resetView);
 endSelect.addEventListener('change', resetView);
+if (modeSelect) modeSelect.addEventListener('change', resetView);
 window.addEventListener('resize', resize);
 resize();
