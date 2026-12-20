@@ -1,10 +1,12 @@
-const CACHE_NAME = 'graph-kampus-v10';
+const CACHE_NAME = 'graph-kampus-v12';
 const ASSETS = [
   './',
   './index.html',
   './style.css',
   './app.js',
-  './manifest.json'
+  './manifest.json',
+  './icon-192.png',
+  './icon-512.png'
 ];
 
 self.addEventListener('install', (event) => {
