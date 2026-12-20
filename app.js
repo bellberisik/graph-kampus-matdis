@@ -11,7 +11,7 @@ window.addEventListener('online', updateNet);
 window.addEventListener('offline', updateNet);
 updateNet();
 
-// Data 20 titik (18 KML + 'simpang lia' + 'simpang gateball' untuk membedakan sisi luar/dalam gerbang)
+// Data 20 titik (18 KML + 'simpang lia' + 'simpang gateball')
 const nodes = [
   { id: 'kos elvan', lat: -6.9363974, lon: 107.7267519, type: 'kos' },
   { id: 'kos lia sari', lat: -6.9385862, lon: 107.7259157, type: 'kos' },
@@ -35,7 +35,6 @@ const nodes = [
   { id: 'gerbang depan mesjid', lat: -6.9403187, lon: 107.724357, type: 'gerbang' }
 ];
 
-// Pengaturan geser posisi label [dx, dy, align] agar tidak bertumpuk
 const labelOffset = {
   'kos elvan': [9, 4, 'left'],
   'kos lia sari': [-9, 4, 'right'],
@@ -59,7 +58,6 @@ const labelOffset = {
   'gerbang depan mesjid': [0, 15, 'center']
 };
 
-// Koordinat belokan jalan asli (polyline)
 const routePaths = {
   'kos elvan|simpang lia': [
     [-6.9364, 107.72675], [-6.9364, 107.72672], [-6.93669, 107.7268], [-6.93706, 107.72688],
@@ -95,22 +93,24 @@ const routePaths = {
   ]
 };
 
-// Parkiran motor tersedia di: depan gateball (sisi dalam), pintu pinggir (depan kantin), & gerbang depan mesjid
-const motorParkingNodes = [
-  'gateball',
-  'pintu pinggir',
-  'gerbang depan mesjid'
-];
+const motorParkingNodes = ['gateball', 'gerbang depan mesjid'];
+const carParkingNodes = ['depan gedung biru'];
 
-// Parkiran mobil hanya di depan gedung biru
-const carParkingNodes = [
-  'depan gedung biru'
-];
-
-// Gerbang gateball (simpang gateball <-> gateball) HANYA untuk pejalan kaki (motor & mobil diblokir)
 const blockedForVehicles = [
-  'simpang gateball|gateball',
-  'gateball|simpang gateball'
+  'simpang gateball|gateball', 'gateball|simpang gateball',
+  'gedung biru|simpul', 'simpul|gedung biru',
+  'simpul|gedung baru', 'gedung baru|simpul',
+  'gedung ukm|simpul', 'simpul|gedung ukm',
+  'gedung baru|pintu pinggir', 'pintu pinggir|gedung baru',
+  'pintu pinggir|gedung abu', 'gedung abu|pintu pinggir',
+  'pintu pinggir|ukm', 'ukm|pintu pinggir',
+  'pintu pinggir|gedung ukm', 'gedung ukm|pintu pinggir',
+  'gerbang depan mesjid|tengah', 'tengah|gerbang depan mesjid',
+  'tengah|ukm', 'ukm|tengah',
+  'ukm|gedung abu', 'gedung abu|ukm',
+  'gedung abu|gedung ukm', 'gedung ukm|gedung abu',
+  'gedung ukm|tiga', 'tiga|gedung ukm',
+  'gedung biru|depan gedung biru', 'depan gedung biru|gedung biru'
 ];
 
 function isEdgeBlocked(u, v, mode) {
@@ -163,8 +163,8 @@ const rawEdges = [
   ['depan gedung biru', 'tiga'],
   ['gedung ukm', 'tiga'],
   ['tiga', 'gateball'],
-  ['gateball', 'simpang gateball'],        // Gerbang gateball (ditutup untuk motor & mobil)
-  ['simpang gateball', 'biru gerbang'],    // Jalur luar untuk motor/mobil memutar ke biru gerbang
+  ['gateball', 'simpang gateball'],
+  ['simpang gateball', 'biru gerbang'],
   ['gusgas', 'pondok gusgas'],
   ['kos elvan', 'simpang lia'],
   ['kos lia sari', 'simpang lia'],
@@ -204,7 +204,7 @@ nodes.forEach((n) => {
   endSelect.add(new Option(n.id, n.id));
 });
 startSelect.value = 'kos elvan';
-endSelect.value = 'gedung abu';
+endSelect.value = 'gedung ukm';
 
 let activeEdges = [];
 let activeNodes = [];
@@ -229,11 +229,7 @@ function draw() {
   const minLat = Math.min(...lats), maxLat = Math.max(...lats);
   const minLon = Math.min(...lons), maxLon = Math.max(...lons);
 
-  const padLeft = 42;
-  const padRight = 56;
-  const padTop = 36;
-  const padBottom = 42;
-
+  const padLeft = 42, padRight = 56, padTop = 36, padBottom = 42;
   const toScreen = (lat, lon) => ({
     x: padLeft + ((lon - minLon) / (maxLon - minLon)) * (w - padLeft - padRight),
     y: h - padBottom - ((lat - minLat) / (maxLat - minLat)) * (h - padTop - padBottom)
@@ -243,7 +239,6 @@ function draw() {
     screenPos[n.id] = toScreen(n.lat, n.lon);
   });
 
-  // Garis (edges) mengikuti belokan polyline asli KML
   edges.forEach(({ u, v, w: dist, poly }) => {
     const highlighted = activeEdges.some(
       (e) => (e[0] === u && e[1] === v) || (e[0] === v && e[1] === u)
@@ -265,7 +260,6 @@ function draw() {
     ctx.lineJoin = 'round';
     ctx.stroke();
 
-    // Posisi angka jarak di tengah jalur/polyline
     let mx, my;
     if (poly && poly.length > 1) {
       const mid = poly[Math.floor(poly.length / 2)];
@@ -289,7 +283,6 @@ function draw() {
     }
   });
 
-  // Titik (nodes) & label anti-tumpuk
   nodes.forEach((n) => {
     const { x, y } = screenPos[n.id];
     const isStart = n.id === startSelect.value;
@@ -353,7 +346,6 @@ function setResult(html) {
   resultBox.innerHTML = html;
 }
 
-// Dijkstra dengan filter mode kendaraan
 function dijkstraPair(start, end, mode = 'jalan') {
   const dist = {};
   const prev = {};
@@ -376,7 +368,6 @@ function dijkstraPair(start, end, mode = 'jalan') {
   }
 
   if (dist[end] === Infinity) return null;
-
   const path = [];
   for (let cur = end; cur; cur = prev[cur]) path.unshift(cur);
   return { path, dist: dist[end] };
@@ -390,11 +381,9 @@ function runDijkstra() {
   if (mode === 'jalan') {
     const res = dijkstraPair(start, end, 'jalan');
     if (!res) return setResult('Tidak ditemukan jalur antara kedua titik.');
-
     activeNodes = res.path;
     activeEdges = res.path.slice(0, -1).map((n, i) => [n, res.path[i + 1]]);
     draw();
-
     return setResult(
       `[DIJKSTRA - JALAN KAKI]\n${res.path.join(' -> ')}\n\n` +
       `Total jarak : ${res.dist.toFixed(1)} meter\n` +
@@ -409,7 +398,6 @@ function runDijkstra() {
   for (const park of parkList) {
     const leg1 = dijkstraPair(start, park, mode);
     const leg2 = dijkstraPair(park, end, 'jalan');
-
     if (leg1 && leg2) {
       const totalDist = leg1.dist + leg2.dist;
       if (!best || totalDist < best.totalDist) {
@@ -432,7 +420,7 @@ function runDijkstra() {
   draw();
 
   const infoParkir = mode === 'motor'
-    ? 'Info: Gerbang gateball (simpang gateball <-> gateball) ditutup untuk motor & mobil. Untuk parkir motor di dalam gateball, motor wajib memutar lewat biru gerbang.\n\n'
+    ? 'Info: Gerbang gateball & gerbang gedung baru hanya untuk jalan kaki. Parkiran motor tersedia di gateball (wajib masuk lewat biru gerbang) & gerbang depan mesjid (kantin).\n\n'
     : 'Info: Gerbang gateball ditutup untuk mobil. Parkiran mobil hanya di depan gedung biru.\n\n';
 
   setResult(
@@ -466,10 +454,7 @@ function runMST() {
   activeEdges = mst;
   activeNodes = nodes.map((n) => n.id);
   draw();
-
-  setResult(
-    `[MST - KRUSKAL]\n${mst.map((e) => `- ${e[0]} -- ${e[1]}`).join('\n')}\n\nTotal bobot: ${total.toFixed(1)} meter`
-  );
+  setResult(`[MST - KRUSKAL]\n${mst.map((e) => `- ${e[0]} -- ${e[1]}`).join('\n')}\n\nTotal bobot: ${total.toFixed(1)} meter`);
 }
 
 function runBFS() {
