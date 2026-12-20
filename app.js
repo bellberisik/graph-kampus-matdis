@@ -11,10 +11,11 @@ window.addEventListener('online', updateNet);
 window.addEventListener('offline', updateNet);
 updateNet();
 
-// Data 18 titik dari file KML "graf kos ke gedung"
+// Data 19 titik (18 titik KML + 1 simpul persimpangan 'simpang lia')
 const nodes = [
   { id: 'kos elvan', lat: -6.9363974, lon: 107.7267519, type: 'kos' },
   { id: 'kos lia sari', lat: -6.9385862, lon: 107.7259157, type: 'kos' },
+  { id: 'simpang lia', lat: -6.93858, lon: 107.72612, type: 'simpul' },
   { id: 'kost mulya', lat: -6.9397371, lon: 107.7270286, type: 'kos' },
   { id: 'pondok gusgas', lat: -6.9400106, lon: 107.7235659, type: 'kos' },
   { id: 'gusgas', lat: -6.9399871, lon: 107.7239173, type: 'kampus' },
@@ -23,7 +24,7 @@ const nodes = [
   { id: 'gedung abu', lat: -6.9394212, lon: 107.7248251, type: 'kampus' },
   { id: 'gedung ukm', lat: -6.9395283, lon: 107.7250551, type: 'kampus' },
   { id: 'ukm', lat: -6.939653, lon: 107.7246723, type: 'kampus' },
-  { id: 'gerbang pinggir', lat: -6.9397125, lon: 107.7248439, type: 'gerbang' },
+  { id: 'pintu pinggir', lat: -6.9397125, lon: 107.7248439, type: 'gerbang' },
   { id: 'tengah', lat: -6.9398323, lon: 107.7242445, type: 'simpul' },
   { id: 'gedung baru', lat: -6.9399634, lon: 107.7248772, type: 'kampus' },
   { id: 'simpul', lat: -6.9398874, lon: 107.72524, type: 'simpul' },
@@ -36,7 +37,8 @@ const nodes = [
 // Pengaturan geser posisi label [dx, dy, align] agar tidak bertumpuk
 const labelOffset = {
   'kos elvan': [9, 4, 'left'],
-  'kos lia sari': [9, 4, 'left'],
+  'kos lia sari': [-9, 4, 'right'],
+  'simpang lia': [9, -4, 'left'],
   'kost mulya': [-9, 4, 'right'],
   'pondok gusgas': [0, -10, 'left'],
   'gusgas': [0, 14, 'center'],
@@ -45,7 +47,7 @@ const labelOffset = {
   'gedung abu': [0, -10, 'center'],
   'gedung ukm': [9, -2, 'left'],
   'ukm': [-9, 4, 'right'],
-  'gerbang pinggir': [9, 12, 'left'],
+  'pintu pinggir': [9, 12, 'left'],
   'tengah': [-9, -4, 'right'],
   'gedung baru': [0, 15, 'center'],
   'simpul': [-4, 15, 'right'],
@@ -55,25 +57,24 @@ const labelOffset = {
   'gerbang depan mesjid': [0, 15, 'center']
 };
 
-// Koordinat belokan jalan asli (polyline) dari file KML [lat, lon]
+// Koordinat belokan jalan asli (polyline) yang sudah dipecah di 'simpang lia'
 const routePaths = {
-  'kos elvan|gateball': [
+  'kos elvan|simpang lia': [
     [-6.9364, 107.72675], [-6.9364, 107.72672], [-6.93669, 107.7268], [-6.93706, 107.72688],
     [-6.9371, 107.72687], [-6.93713, 107.72678], [-6.93716, 107.72658], [-6.9372, 107.72634],
     [-6.93721, 107.72627], [-6.93724, 107.72621], [-6.93727, 107.72614], [-6.93732, 107.72609],
     [-6.93734, 107.72608], [-6.93737, 107.72607], [-6.93745, 107.72606], [-6.93753, 107.72606],
     [-6.93759, 107.72606], [-6.93768, 107.72607], [-6.93773, 107.72608], [-6.93775, 107.72608],
     [-6.9378, 107.72609], [-6.93785, 107.7261], [-6.9379, 107.72611], [-6.93807, 107.72612],
-    [-6.93826, 107.72613], [-6.93853, 107.72613], [-6.93858, 107.72612], [-6.93874, 107.72612],
-    [-6.93892, 107.72613], [-6.93911, 107.72614], [-6.93921, 107.72614], [-6.93924, 107.72613],
-    [-6.93927, 107.72611], [-6.93928, 107.7261], [-6.93932, 107.72608], [-6.93935, 107.72606],
-    [-6.93937, 107.72605], [-6.93937, 107.726]
+    [-6.93826, 107.72613], [-6.93853, 107.72613], [-6.93858, 107.72612]
   ],
-  'kos lia sari|gateball': [
-    [-6.93858, 107.72592], [-6.93858, 107.72612], [-6.93874, 107.72612], [-6.93892, 107.72613],
-    [-6.93911, 107.72614], [-6.93921, 107.72614], [-6.93924, 107.72613], [-6.93927, 107.72611],
-    [-6.93928, 107.7261], [-6.93932, 107.72608], [-6.93935, 107.72606], [-6.93937, 107.72605],
-    [-6.93937, 107.726]
+  'kos lia sari|simpang lia': [
+    [-6.93858, 107.72592], [-6.93858, 107.72612]
+  ],
+  'simpang lia|gateball': [
+    [-6.93858, 107.72612], [-6.93874, 107.72612], [-6.93892, 107.72613], [-6.93911, 107.72614],
+    [-6.93921, 107.72614], [-6.93924, 107.72613], [-6.93927, 107.72611], [-6.93928, 107.7261],
+    [-6.93932, 107.72608], [-6.93935, 107.72606], [-6.93937, 107.72605], [-6.93937, 107.726]
   ],
   'kost mulya|gateball': [
     [-6.93974, 107.72703], [-6.93983, 107.72694], [-6.93991, 107.72687], [-6.93999, 107.72678],
@@ -95,23 +96,24 @@ const routePaths = {
 
 // Pemetaan parkiran & akses sesuai kondisi lapangan
 const motorParkingNodes = [
-  'gerbang depan mesjid', // Parkiran depan masjid
-  'gerbang pinggir'       // Parkiran depan kantin (dekat gerbang)
+  'gateball',             // Jalur depan gerbang gateball
+  'pintu pinggir',        // Depan kantin (pintu pinggir)
+  'gerbang depan mesjid'  // Depan masjid
 ];
 
 const carParkingNodes = [
-  'depan gedung biru'     // Parkiran khusus mobil (depan gedung biru)
+  'depan gedung biru'     // Khusus parkiran mobil (satu-satunya)
 ];
 
-// Jalur yang ditutup untuk motor (gerbang gateball ke dalam kampus)
-const blockedForMotor = [
+// Gerbang gateball hanya untuk pejalan kaki (motor & mobil diblokir)
+const blockedForVehicles = [
   'gateball|tiga',
   'tiga|gateball'
 ];
 
 function isEdgeBlocked(u, v, mode) {
-  if (mode === 'motor') {
-    return blockedForMotor.includes(`${u}|${v}`);
+  if (mode === 'motor' || mode === 'mobil') {
+    return blockedForVehicles.includes(`${u}|${v}`);
   }
   return false;
 }
@@ -145,12 +147,12 @@ function pathLength(coords) {
 const rawEdges = [
   ['gerbang depan mesjid', 'tengah'],
   ['tengah', 'ukm'],
-  ['gedung baru', 'gerbang pinggir'],
-  ['ukm', 'gerbang pinggir'],
+  ['gedung baru', 'pintu pinggir'],
+  ['ukm', 'pintu pinggir'],
   ['ukm', 'gedung abu'],
-  ['gerbang pinggir', 'gedung abu'],
+  ['pintu pinggir', 'gedung abu'],
   ['gedung abu', 'gedung ukm'],
-  ['gedung ukm', 'gerbang pinggir'],
+  ['gedung ukm', 'pintu pinggir'],
   ['gedung ukm', 'simpul'],
   ['simpul', 'gedung biru'],
   ['gedung baru', 'simpul'],
@@ -159,10 +161,11 @@ const rawEdges = [
   ['depan gedung biru', 'tiga'],
   ['gedung ukm', 'tiga'],
   ['tiga', 'gateball'],
-  ['gateball', 'biru gerbang'], // Jalur luar agar motor bisa memutar saat gateball tutup
+  ['gateball', 'biru gerbang'],
   ['gusgas', 'pondok gusgas'],
-  ['kos elvan', 'gateball'],
-  ['kos lia sari', 'gateball'],
+  ['kos elvan', 'simpang lia'],
+  ['kos lia sari', 'simpang lia'],
+  ['simpang lia', 'gateball'],
   ['kost mulya', 'gateball'],
   ['pondok gusgas', 'gerbang depan mesjid'],
   ['biru gerbang', 'gerbang depan mesjid']
@@ -381,7 +384,6 @@ function runDijkstra() {
   const end = endSelect.value;
   const mode = modeSelect ? modeSelect.value : 'jalan';
 
-  // 1. Mode Jalan Kaki: bebas lewat semua jalur termasuk gateball
   if (mode === 'jalan') {
     const res = dijkstraPair(start, end, 'jalan');
     if (!res) return setResult('Tidak ditemukan jalur antara kedua titik.');
@@ -397,14 +399,13 @@ function runDijkstra() {
     );
   }
 
-  // 2. Mode Motor atau Mobil: wajib ke parkiran sesuai kendaraan dulu, lalu jalan kaki
   const parkList = mode === 'motor' ? motorParkingNodes : carParkingNodes;
   const labelKendaraan = mode === 'motor' ? 'Motor' : 'Mobil';
   let best = null;
 
   for (const park of parkList) {
-    const leg1 = dijkstraPair(start, park, mode);   // Berkendara ke parkiran
-    const leg2 = dijkstraPair(park, end, 'jalan');  // Jalan kaki ke tujuan
+    const leg1 = dijkstraPair(start, park, mode);
+    const leg2 = dijkstraPair(park, end, 'jalan');
 
     if (leg1 && leg2) {
       const totalDist = leg1.dist + leg2.dist;
@@ -418,7 +419,7 @@ function runDijkstra() {
     return setResult(
       `[DIJKSTRA - ${labelKendaraan.toUpperCase()}]\n` +
       `Tidak ditemukan rute yang bisa dilewati ${labelKendaraan.toLowerCase()} menuju parkiran.\n` +
-      (mode === 'motor' ? `(Catatan: Gerbang gateball ditutup untuk motor)` : '')
+      `(Catatan: Gerbang gateball ditutup untuk kendaraan)`
     );
   }
 
@@ -427,10 +428,14 @@ function runDijkstra() {
   activeEdges = fullPath.slice(0, -1).map((n, i) => [n, fullPath[i + 1]]);
   draw();
 
+  const infoParkir = mode === 'motor'
+    ? 'Info: Gerbang gateball hanya untuk pejalan kaki. Parkiran motor tersedia di gateball, pintu pinggir (depan kantin), & gerbang depan mesjid.\n\n'
+    : 'Info: Gerbang gateball hanya untuk pejalan kaki. Parkiran mobil hanya di depan gedung biru.\n\n';
+
   setResult(
     `[DIJKSTRA - NAIK ${labelKendaraan.toUpperCase()}]\n` +
     `Parkiran dipilih : ${best.park}\n` +
-    (mode === 'motor' ? `Info: Gerbang gateball ditutup & depan gedung biru khusus mobil.\n\n` : '\n') +
+    infoParkir +
     `1. ${labelKendaraan} (Asal -> Parkiran):\n${best.leg1.path.join(' -> ')} (${best.leg1.dist.toFixed(1)} m)\n\n` +
     `2. Jalan kaki (Parkiran -> Tujuan):\n${best.leg2.path.join(' -> ')} (${best.leg2.dist.toFixed(1)} m)\n\n` +
     `Total jarak : ${best.totalDist.toFixed(1)} meter\n` +
