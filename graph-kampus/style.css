@@ -1,0 +1,234 @@
+:root {
+  --bg: #f6f6f4;
+  --surface: #ffffff;
+  --ink: #171717;
+  --muted: #525252;
+  --line: #d4d4d0;
+  --accent: #1d4ed8;
+  --start: #15803d;
+  --end: #b91c1c;
+  --route: #c2410c;
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  background: var(--bg);
+  color: var(--ink);
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  line-height: 1.5;
+  min-height: 100vh;
+}
+
+.topbar {
+  background: var(--surface);
+  border-bottom: 1px solid var(--line);
+  padding: 14px 20px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+}
+
+.topbar h1 {
+  font-size: 1.05rem;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+
+.subtitle {
+  font-size: 0.78rem;
+  color: var(--muted);
+}
+
+.status {
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 0.72rem;
+  border: 1px solid var(--line);
+  padding: 4px 8px;
+  background: var(--bg);
+  color: var(--ink);
+  white-space: nowrap;
+}
+
+.layout {
+  max-width: 1180px;
+  margin: 0 auto;
+  padding: 16px;
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 16px;
+}
+
+@media (min-width: 860px) {
+  .layout {
+    grid-template-columns: 1.55fr 1fr;
+    align-items: start;
+  }
+}
+
+.panel {
+  background: var(--surface);
+  border: 1px solid var(--line);
+}
+
+.panel-head {
+  padding: 10px 14px;
+  border-bottom: 1px solid var(--line);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 0.8rem;
+  font-weight: 600;
+}
+
+canvas {
+  display: block;
+  width: 100%;
+  height: 440px;
+  cursor: crosshair;
+  touch-action: manipulation;
+  background-color: #fafaf8;
+  background-image:
+    linear-gradient(to right, #ebebea 1px, transparent 1px),
+    linear-gradient(to bottom, #ebebea 1px, transparent 1px);
+  background-size: 24px 24px;
+}
+
+.legend {
+  padding: 8px 14px;
+  border-top: 1px solid var(--line);
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14px;
+  font-size: 0.75rem;
+  color: var(--muted);
+}
+
+.legend span {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.dot {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  display: inline-block;
+  border: 1px solid var(--ink);
+}
+.dot.start { background: var(--start); border-color: var(--start); }
+.dot.end { background: var(--end); border-color: var(--end); }
+.dot.kos { background: var(--accent); border-color: var(--accent); }
+.dot.node { background: var(--surface); }
+
+.control-panel {
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.field-group {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+label {
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: var(--muted);
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+}
+
+select, button {
+  font-family: inherit;
+  font-size: 0.85rem;
+  padding: 9px 11px;
+  border: 1px solid var(--line);
+  background: var(--surface);
+  color: var(--ink);
+  border-radius: 2px;
+}
+
+select:focus, button:focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: 1px;
+}
+
+button {
+  cursor: pointer;
+  font-weight: 500;
+  transition: background 0.12s ease;
+}
+
+button:hover {
+  background: var(--bg);
+}
+
+.btn-primary {
+  background: var(--ink);
+  color: var(--surface);
+  border-color: var(--ink);
+  font-weight: 600;
+}
+
+.btn-primary:hover {
+  background: #333333;
+}
+
+.btn-link {
+  border: none;
+  background: none;
+  padding: 0;
+  font-size: 0.76rem;
+  color: var(--muted);
+  text-decoration: underline;
+}
+
+.actions {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.btn-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+
+.result-box {
+  border-top: 1px solid var(--line);
+  padding-top: 12px;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 0.78rem;
+  line-height: 1.55;
+  max-height: 270px;
+  overflow: auto;
+  white-space: pre-wrap;
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+  margin-top: 8px;
+  font-size: 0.68rem;
+}
+
+th, td {
+  border: 1px solid var(--line);
+  padding: 3px 4px;
+  text-align: center;
+}
+
+th {
+  background: var(--bg);
+}
