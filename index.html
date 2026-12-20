@@ -3,60 +3,67 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta name="theme-color" content="#111827" />
-  <title>Peta Graph Kos & Kampus — Matdis</title>
+  <title>Graf Kos ke Kampus — Matematika Diskrit</title>
+  <meta name="theme-color" content="#f5f5f2" />
   <link rel="manifest" href="manifest.json" />
   <link rel="stylesheet" href="style.css" />
 </head>
 <body>
-  <header class="topbar">
+  <header class="app-header">
     <div>
-      <h1>Graph Kos ke Kampus</h1>
-      <p class="subtitle">Tugas Matematika Diskrit · 18 Titik, 22 Jalur</p>
+      <h1>Graf Rute Kos ke Gedung Kampus</h1>
+      <p class="subtitle">Implementasi Matematika Diskrit · 18 Titik · Polylines KML</p>
     </div>
-    <span class="status" id="netStatus">Offline siap</span>
+    <span id="netStatus" class="status-badge">Memeriksa...</span>
   </header>
 
   <main class="layout">
-    <section class="panel map-panel">
-      <div class="panel-head">
-        <span>Skema Graph (Klik titik untuk memilih)</span>
-        <button class="btn-link" onclick="resetView()">Reset sorotan</button>
-      </div>
-      <canvas id="canvas"></canvas>
-      <div class="legend">
-        <span><i class="dot start"></i> Asal</span>
-        <span><i class="dot end"></i> Tujuan</span>
-        <span><i class="dot kos"></i> Kos</span>
-        <span><i class="dot node"></i> Kampus/Simpul</span>
-      </div>
-    </section>
-
     <aside class="panel control-panel">
       <div class="field-group">
         <label for="startSelect">Titik Asal</label>
         <select id="startSelect"></select>
       </div>
+
       <div class="field-group">
         <label for="endSelect">Titik Tujuan</label>
         <select id="endSelect"></select>
       </div>
 
-      <div class="actions">
-        <button class="btn-primary" onclick="runDijkstra()">Cari Rute Terpendek (Dijkstra)</button>
-        <div class="btn-grid">
-          <button onclick="runMST()">MST (Kruskal)</button>
-          <button onclick="runBFS()">BFS</button>
-          <button onclick="runDFS()">DFS</button>
-          <button onclick="checkEuler()">Derajat & Euler</button>
-        </div>
-        <button onclick="showMatrix()">Lihat Matriks Ketetanggaan</button>
+      <div class="field-group">
+        <label for="modeSelect">Mode Perjalanan</label>
+        <select id="modeSelect">
+          <option value="jalan">Jalan Kaki (Semua Jalur)</option>
+          <option value="motor">Naik Motor (Via Parkiran Motor)</option>
+          <option value="mobil">Naik Mobil (Via Parkiran Mobil)</option>
+        </select>
       </div>
 
-      <div class="result-box" id="result">
-        Klik langsung dua titik pada skema atau pilih lewat dropdown di atas untuk menjalankan perhitungan.
+      <div class="button-group">
+        <button type="button" class="btn-primary" onclick="runDijkstra()">Cari Rute (Dijkstra)</button>
+        <button type="button" onclick="runMST()">MST (Kruskal)</button>
+        <button type="button" onclick="runBFS()">Penelusuran BFS</button>
+        <button type="button" onclick="runDFS()">Penelusuran DFS</button>
+        <button type="button" onclick="checkEuler()">Cek Derajat &amp; Euler</button>
+        <button type="button" onclick="showMatrix()">Matriks Ketetanggaan</button>
+        <button type="button" class="btn-secondary" onclick="resetView()">Reset Sorotan</button>
       </div>
+
+      <div class="legend">
+        <span><i class="dot start"></i> Asal</span>
+        <span><i class="dot end"></i> Tujuan</span>
+        <span><i class="dot kos"></i> Kos</span>
+        <span><i class="dot campus"></i> Kampus / Simpul</span>
+      </div>
+
+      <div id="result" class="result-box">Pilih titik asal, tujuan, dan mode perjalanan, lalu klik tombol algoritma.</div>
     </aside>
+
+    <section class="panel map-panel">
+      <div class="canvas-hint">Klik titik di peta untuk memilih Asal &amp; Tujuan secara cepat.</div>
+      <div class="canvas-wrap">
+        <canvas id="canvas"></canvas>
+      </div>
+    </section>
   </main>
 
   <script src="app.js"></script>
